@@ -220,20 +220,44 @@ class MusicDemoBase extends DemoBase {
     };
   }
 
-  MusicDemoBase(this.music, {super.startFrame = 0})
-    : super(music.frames.length, loopFrame: music.restart) {
+  MusicDemoBase(
+    this.music, {
+    super.startFrame = 0,
+    int? frameCount,
+    int? loopFrame,
+    int? loopCount,
+  }) : super(
+         frameCount ??
+             (loopCount != null
+                 ? music.restart! +
+                       loopCount * (music.frames.length - music.restart!)
+                 : music.frames.length),
+         loopFrame: loopFrame ?? music.restart,
+       ) {
     music.optimize();
   }
 
-  MusicDemoBase.withProtrackerFile(String filename, {int startFrame = 0})
-    : this(
-        ProtrackerPlayer(ProtrackerModule.readFromFile(filename)).toMusic(),
-        startFrame: startFrame,
-      );
+  MusicDemoBase.withProtrackerFile(
+    String filename, {
+    int startFrame = 0,
+    int? frameCount,
+    int? loopFrame,
+    int? loopCount,
+  }) : this(
+         ProtrackerPlayer(ProtrackerModule.readFromFile(filename)).toMusic(),
+         startFrame: startFrame,
+         frameCount: frameCount,
+         loopFrame: loopFrame,
+         loopCount: loopCount,
+       );
 
   @override
   CopperComponent getMusicFrame(int f) {
-    return music.frames[f];
+    return music.frames[f < music.frames.length
+        ? f
+        : loopFrame! +
+              ((f - music.frames.length) % (music.frames.length - loopFrame!))
+                  .toInt()];
   }
 }
 
