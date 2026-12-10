@@ -142,9 +142,10 @@ class Memory {
 
     // Cluster by shape.
     clusters = clusterBy((d1, d2) {
-      if (d1._dataHash != d2._dataHash) return false;
-      if (!ListEquality().equals(d1.bytes, d2.bytes)) return false;
+      if (d1._size != d2._size) return false;
       if (d1.references.length != d2.references.length) return false;
+      if (d1._dataHash != d2._dataHash) return false;
+      if (!d1._data.rangeEquals(0, d1._size, d2._data)) return false;
       for (int i = 0; i < d1.references.length; i++) {
         Reference r1 = d1.references[i];
         Reference r2 = d2.references[i];
