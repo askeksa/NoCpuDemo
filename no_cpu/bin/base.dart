@@ -17,8 +17,11 @@ class DemoBase {
   late final Copper endCopper;
 
   int? loopFrame;
+  int startFrame;
 
   List<Block> roots = [];
+
+  int get frameCount => frames.length;
 
   int getTimestamp(int position, int row) {
     // Dummy timestamp for demos without music.
@@ -34,7 +37,7 @@ class DemoBase {
     return FrameScheduler(this, [frames[getTimestamp(position, row) + offset]]);
   }
 
-  DemoBase(int frameCount, {this.loopFrame, int startFrame = 0}) {
+  DemoBase(int frameCount, {this.loopFrame, this.startFrame = 0}) {
     initialCopper = Copper(isPrimary: true, origin: "Initial")
       ..data.address = 0x00_0000
       ..useInFrame(-1);
@@ -44,6 +47,15 @@ class DemoBase {
       return Copper(isPrimary: true, origin: i)..useInFrame(i);
     });
 
+    // Enable sprites, 320x180, borderblank
+    initialCopper.move(DMACON, 0x8020);
+    initialCopper.move(DIWSTRT, 0x5281);
+    initialCopper.move(DIWSTOP, 0x06C1);
+    initialCopper.move(BPLCON3, 0x0020);
+    initialCopper >> Display();
+  }
+
+  void _buildDispatch() {
     List<Copper> musicFrames = List.generate(frameCount, (i) {
       return Copper.from(getMusicFrame(i))..useInFrame(i);
     });
@@ -122,16 +134,11 @@ class DemoBase {
     for (int i = 0; i < frames.length; i++) {
       frames[i].finalizer = (c) => c.ptr(COP1LC, dispatchCopper.label);
     }
-
-    // Enable sprites, 320x180, borderblank
-    initialCopper.move(DMACON, 0x8020);
-    initialCopper.move(DIWSTRT, 0x5281);
-    initialCopper.move(DIWSTOP, 0x06C1);
-    initialCopper.move(BPLCON3, 0x0020);
-    initialCopper >> Display();
   }
 
   void build({List<(String, String)>? categories}) {
+    _buildDispatch();
+
     Memory m = Memory.fromRoots(
       0x20_0000,
       roots,
