@@ -122,9 +122,14 @@ class Copper {
   }
 
   /// Two copper MOVE instructions setting a full pointer value.
-  void ptr(int register, Label target) {
-    high(register, target);
-    low(register + 2, target);
+  void ptr(
+    int register,
+    Label target, {
+    FreeLabel? highLabel,
+    FreeLabel? lowLabel,
+  }) {
+    high(register, target, label: highLabel);
+    low(register + 2, target, label: lowLabel);
   }
 
   void _waitOrSkip(

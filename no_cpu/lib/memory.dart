@@ -753,6 +753,12 @@ final class Data extends Block with DataContainer {
     addReference(target, 0);
   }
 
+  /// Add a full pointer (high word and low word) at the end of the block.
+  void addPointer(Label target) {
+    addHigh(target);
+    addLow(target);
+  }
+
   /// Add the contents of another data block to this block.
   ///
   /// The block should not have labels referenced from other blocks. Internal

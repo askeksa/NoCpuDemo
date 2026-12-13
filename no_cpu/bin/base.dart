@@ -41,24 +41,26 @@ class DemoBase {
     roots.add(initialCopper.data);
 
     frames = List.generate(frameCount, (i) {
-      return Copper(isPrimary: true, alignment: 5, origin: i)..useInFrame(i);
+      return Copper(isPrimary: true, origin: i)..useInFrame(i);
     });
 
     List<Copper> musicFrames = List.generate(frameCount, (i) {
-      return Copper.from(getMusicFrame(i), alignment: 5)..useInFrame(i);
+      return Copper.from(getMusicFrame(i))..useInFrame(i);
     });
 
-    var frameData = Data(singlePage: true, origin: "Frame dispatch");
+    const DATA_ELEMENT_SIZE = 12;
+
+    var frameData = Data(origin: "Frame dispatch");
     for (int f = 0; f < frameCount - 1; f++) {
-      frameData.addReference(musicFrames[f + 1].label, 5);
-      frameData.addReference(frames[f].label, 5);
-      frameData.addLow(frameData.label + (f + 1) * 6);
+      frameData.addPointer(musicFrames[f + 1].label);
+      frameData.addPointer(frames[f].label);
+      frameData.addPointer(frameData.label + (f + 1) * DATA_ELEMENT_SIZE);
     }
     if (loopFrame != null) {
       // Loop back to loopFrame.
-      frameData.addReference(musicFrames[loopFrame!].label, 5);
-      frameData.addReference(frames[frameCount - 1].label, 5);
-      frameData.addLow(frameData.label + loopFrame! * 6);
+      frameData.addPointer(musicFrames[loopFrame!].label);
+      frameData.addPointer(frames[frameCount - 1].label);
+      frameData.addPointer(frameData.label + loopFrame! * DATA_ELEMENT_SIZE);
     } else {
       // Request demo exit by clearing Blitter Nasty.
       // Also clear bitplane and sprite DMA to blank the screen.
@@ -68,12 +70,12 @@ class DemoBase {
       endCopper.move(COLOR00, 0x000);
       endCopper.end();
 
-      frameData.addReference(endCopper.label, 5);
-      frameData.addReference(frames[frameCount - 1].label, 5);
-      frameData.addLow(frameData.label + (frameCount - 1) * 6);
+      frameData.addPointer(endCopper.label);
+      frameData.addPointer(frames[frameCount - 1].label);
+      frameData.addPointer(
+        frameData.label + (frameCount - 1) * DATA_ELEMENT_SIZE,
+      );
     }
-
-    var ptrMask = Data.fromWords([0x001F, 0xFFE0], origin: "Pointer mask");
 
     var dispatchCopper =
         Copper(
@@ -84,52 +86,34 @@ class DemoBase {
           ..useInFrame(-1)
           ..useInFrame(frameCount);
 
-    var startLabel = dispatchCopper.data.addLabel();
-    var musicPtr = startLabel + 6;
+    void callAndBind(Copper target, FreeLabel label) {
+      CopperComponent call = AdHocCopperComponent((c) {
+        c.call(target);
+      });
+      dispatchCopper.addComponent(call / {COP2LCH: label});
+    }
+
+    void copyPointer(FreeLabel label) {
+      dispatchCopper <<
+          (Blit()
+            ..channelMask = enableB | enableD
+            ..dPtr = label
+            ..dStride = 4
+            ..minterms = B
+            ..height = 2);
+    }
+
+    var musicPtr = FreeLabel("musicPtr");
     var framePtr = FreeLabel("framePtr");
     var dataPtr = FreeLabel("dataPtr");
-    var dataStart = frameData.label + startFrame * 6;
-    dispatchCopper.call(musicFrames[startFrame]);
+    var dataStart = frameData.label + startFrame * DATA_ELEMENT_SIZE;
+    callAndBind(musicFrames[startFrame], musicPtr);
     dispatchCopper.waitBlit();
-    dispatchCopper.high(BLTBPTH, dataStart);
-    dispatchCopper.low(BLTBPTL, dataStart, label: dataPtr);
-    dispatchCopper <<
-        (Blit()
-          ..channelMask = enableB | enableC | enableD
-          ..bStride = 0
-          ..bShift = 11
-          ..cPtr = ptrMask.label
-          ..dPtr = musicPtr
-          ..dStride = 4
-          ..minterms = B & C
-          ..height = 2);
-    dispatchCopper <<
-        (Blit()
-          ..channelMask = enableB
-          ..bStride = 2
-          ..emitModulos = true);
-    dispatchCopper <<
-        (Blit()
-          ..channelMask = enableB | enableC | enableD
-          ..bStride = 0
-          ..bShift = 11
-          ..cPtr = ptrMask.label
-          ..dPtr = framePtr
-          ..dStride = 4
-          ..minterms = B & C
-          ..height = 2);
-    dispatchCopper <<
-        (Blit()
-          ..channelMask = enableB
-          ..bStride = 2
-          ..emitModulos = true);
-    dispatchCopper <<
-        (Blit()
-          ..channelMask = enableB | enableD
-          ..dPtr = dataPtr
-          ..minterms = B);
-    dispatchCopper.high(COP1LCH, frames[startFrame].label, label: framePtr);
-    dispatchCopper.low(COP1LCL, frames[startFrame].label);
+    dispatchCopper.ptr(BLTBPT, dataStart, highLabel: dataPtr);
+    copyPointer(musicPtr);
+    copyPointer(framePtr);
+    copyPointer(dataPtr);
+    dispatchCopper.ptr(COP1LC, frames[startFrame].label, highLabel: framePtr);
     dispatchCopper.move(COPJMP1, 0);
 
     roots.add(dispatchCopper.data);
