@@ -33,7 +33,9 @@ class Music {
     for (int i = 0; i < _maxSubstep; ++i) {
       if (reverseTimestamps[frame + i] case (int, int) pos) return pos;
     }
-    throw ArgumentError("Frame $frame does not appear to have an associated position");
+    throw ArgumentError(
+      "Frame $frame does not appear to have an associated position",
+    );
   }
 
   void optimize() {
@@ -62,6 +64,11 @@ class Music {
           } else {
             frameChannel.period = null; // Keep the current period.
           }
+        }
+
+        if (i == restart) {
+          lastPeriod = null;
+          lastVolume = null;
         }
 
         if (frameChannel.volume != null) {
