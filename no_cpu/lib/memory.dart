@@ -64,13 +64,17 @@ class Memory {
   }
 
   bool _timeOverlap(Block a, Block b) {
-    var (aFirst, aLast) = _effectiveTimeRange(a);
-    var (bFirst, bLast) = _effectiveTimeRange(b);
+    var (aFirst, aLast) = effectiveTimeRange(a);
+    var (bFirst, bLast) = effectiveTimeRange(b);
     if (aLast < bFirst || bLast < aFirst) return false;
     return true;
   }
 
-  (int, int) _effectiveTimeRange(Block block) {
+  /// The range of frames (inclusive) during which [block] occupies memory.
+  ///
+  /// Data blocks are live from the start (frame -1), and blocks that are live
+  /// across the [loopFrame] stay live until [frameCount].
+  (int, int) effectiveTimeRange(Block block) {
     var first = block.firstFrame!;
     var last = block.lastFrame!;
     if (block is Data) first = -1;
@@ -229,6 +233,10 @@ class Memory {
           }
           return;
         }
+      }
+      if (!absolute) {
+        // Don't leave a bogus address behind for the memory map.
+        block.address = null;
       }
       throw Exception(
         "Data block '$block'${absolute ? " (absolute)" : ""} does not fit in memory",

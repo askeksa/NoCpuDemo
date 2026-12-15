@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:collection/collection.dart';
 import 'package:path/path.dart' show dirname;
@@ -10,6 +11,7 @@ String scriptPath = dirname(Platform.script.toFilePath());
 String assetsPath = "$scriptPath/../../assets";
 String runnerPath = "$scriptPath/../../../NoCpuChallenge/runner";
 String outputFile = "$runnerPath/chip.dat";
+String memoryMapFile = "$runnerPath/memory.svg";
 
 class DemoBase {
   late final Copper initialCopper;
@@ -164,7 +166,13 @@ class DemoBase {
     p("After finalize");
     m.deduplicate();
     p("After dedup");
-    var chipData = m.build();
+    final Uint8List chipData;
+    try {
+      chipData = m.build();
+    } finally {
+      // Write the memory map even if allocation fails.
+      File(memoryMapFile).writeAsStringSync(m.memoryMapSvg());
+    }
     File(outputFile).writeAsBytesSync(chipData);
 
     if (categories != null) {

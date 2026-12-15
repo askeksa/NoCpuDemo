@@ -7,6 +7,7 @@ export 'custom.dart';
 export 'display.dart';
 export 'iff.dart';
 export 'memory.dart';
+export 'memory_map.dart';
 export 'music.dart';
 export 'protracker.dart';
 export 'protracker_player.dart';
