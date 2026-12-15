@@ -162,8 +162,9 @@ class DemoBase {
     p("Initial");
     m.finalize();
     p("After finalize");
-    var chipData = m.build();
+    m.deduplicate();
     p("After dedup");
+    var chipData = m.build();
     File(outputFile).writeAsBytesSync(chipData);
 
     if (categories != null) {

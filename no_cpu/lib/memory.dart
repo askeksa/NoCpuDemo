@@ -15,6 +15,7 @@ class Memory {
   List<Space> spaceBlocks = [];
 
   bool isFinalized = false;
+  bool isDeduplicated = false;
 
   Iterable<Block> get blocks => [...dataBlocks, ...spaceBlocks];
 
@@ -297,14 +298,23 @@ class Memory {
     isFinalized = true;
   }
 
+  void deduplicate() {
+    assert(!isDeduplicated);
+    _inferLiveness();
+    _deduplicate();
+    isDeduplicated = true;
+  }
+
   /// Build the final memory image.
   Uint8List build() {
     if (!isFinalized) {
       finalize();
     }
 
-    _inferLiveness();
-    _deduplicate();
+    if (!isDeduplicated) {
+      deduplicate();
+    }
+
     _assignAddresses();
     _resolveReferences();
     Uint8List contents = Uint8List(dataSize);
