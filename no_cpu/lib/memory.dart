@@ -183,6 +183,7 @@ class Memory {
       if (b._clusterIndex < 0) return false;
       Data representative = clusters[b._clusterIndex].first;
       if (b == representative) return false;
+      representative.duplicity += 1;
       representative.alignment = max(representative.alignment, b.alignment);
       representative.singlePage |= b.singlePage;
       representative.extraDependencies.addAll(b.extraDependencies);
@@ -645,6 +646,10 @@ final class Data extends Block with DataContainer {
 
   /// Callback to run when the block is finalized.
   void Function(Data)? finalizer;
+
+  /// How many data blocks are merged together to form this data block during
+  /// deduplication.
+  int duplicity = 1;
 
   late final int _dataHash = ListEquality().hash(bytes);
 

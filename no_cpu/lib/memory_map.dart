@@ -106,12 +106,14 @@ extension MemoryMap on Memory {
       var (first, last) = effectiveTimeRange(block);
       bool extended = first != usedFirst || last != usedLast;
       String description = switch (block) {
-        Data d => "Data (${d.mutability.name})",
-        _ => "Space",
+        Data d =>
+          "Data (${d.mutability.name}), ${d.size} bytes, "
+              "duplicity ${d.duplicity}",
+        _ => "Space, ${block.size} bytes",
       };
       String title = escape.convert(
         "$block\n"
-        "$description, ${block.size} bytes\n"
+        "$description\n"
         "${hex(block.address!)}-${hex(block.end)}\n"
         "Used in frames $usedFirst to $usedLast"
         "${extended ? "\nReserved in frames $first to $last" : ""}",
