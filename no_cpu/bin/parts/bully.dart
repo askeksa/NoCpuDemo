@@ -45,7 +45,7 @@ mixin Bully on NoCpuDemoBase {
 
     F(P, 0) >> (imagePalette | spritePalette);
 
-    F(P, 0) - (P, 0, 127 + 2) >>
+    F(P, 0) - (P, 0, 127 + 2) >>>
         (Display()
           ..bitplanes = [
             for (int i = 0; i < 6; i++)
@@ -60,8 +60,8 @@ mixin Bully on NoCpuDemoBase {
 
     F(P, 0, 128 + 2) >> bullyPalette;
 
-    F(P, 0, 128 + 2) - (P + 2, 0, -2) |
-        (frame, copper) {
+    F(P, 0, 128 + 2) - (P + 2, 0, -2) &
+        (frame, scheduler) {
           var tornadoFrame = tornado.frame(frame, 1.0, 1.02);
           var display = (Display()
             ..bitplanes = [
@@ -71,12 +71,12 @@ mixin Bully on NoCpuDemoBase {
             ]
             ..stride = bitmap.bytesPerRow * 2
             ..priority = 4);
-          copper >> display;
-          copper << tornadoFrame;
+          scheduler >>> display;
+          scheduler << tornadoFrame;
         };
 
     transition(trans, (P, 0));
 
-    F(P + 2, 0, -1) >> Display();
+    F(P + 2, 0, -1) >>> Display();
   }
 }

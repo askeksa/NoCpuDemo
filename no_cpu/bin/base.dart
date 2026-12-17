@@ -15,6 +15,8 @@ String memoryMapFile = "$runnerPath/memory.svg";
 
 class DemoBase {
   late final Copper initialCopper;
+  List<Copper?> displays = [];
+  final Copper defaultDisplay = Copper.from(Display());
   List<Copper> frames = [];
   late final Copper endCopper;
 
@@ -35,6 +37,10 @@ class DemoBase {
     return EmptyCopperComponent();
   }
 
+  Copper getDisplay(int f) {
+    return displays[f] ?? defaultDisplay;
+  }
+
   FrameScheduler F(int position, int row, [int offset = 0]) {
     return FrameScheduler(this, [frames[getTimestamp(position, row) + offset]]);
   }
@@ -45,6 +51,7 @@ class DemoBase {
       ..useInFrame(-1);
     roots.add(initialCopper.data);
 
+    displays = List.filled(frameCount, null);
     frames = List.generate(frameCount, (i) {
       return Copper(isPrimary: true, origin: i)..useInFrame(i);
     });
@@ -58,21 +65,30 @@ class DemoBase {
   }
 
   void _buildDispatch() {
+    int initializedDisplays = displays.nonNulls.length;
+    if (initializedDisplays < displays.length) {
+      int first = displays.indexed.firstWhere((d) => d.$2 == null).$1;
+      print("Initialized displays: $initializedDisplays / ${displays.length}");
+      print("First uninitialized display at frame $first");
+    }
+
     List<Copper> musicFrames = List.generate(frameCount, (i) {
       return Copper.from(getMusicFrame(i))..useInFrame(i);
     });
 
-    const DATA_ELEMENT_SIZE = 12;
+    const DATA_ELEMENT_SIZE = 16;
 
     var frameData = Data(origin: "Frame dispatch");
     for (int f = 0; f < frameCount - 1; f++) {
       frameData.addPointer(musicFrames[f + 1].label);
+      frameData.addPointer(getDisplay(f + 1).label);
       frameData.addPointer(frames[f].label);
       frameData.addPointer(frameData.label + (f + 1) * DATA_ELEMENT_SIZE);
     }
     if (loopFrame != null) {
       // Loop back to loopFrame.
       frameData.addPointer(musicFrames[loopFrame!].label);
+      frameData.addPointer(getDisplay(loopFrame!).label);
       frameData.addPointer(frames[frameCount - 1].label);
       frameData.addPointer(frameData.label + loopFrame! * DATA_ELEMENT_SIZE);
     } else {
@@ -84,6 +100,7 @@ class DemoBase {
       endCopper.move(COLOR00, 0x000);
       endCopper.end();
 
+      frameData.addPointer(Copper().label);
       frameData.addPointer(endCopper.label);
       frameData.addPointer(frames[frameCount - 1].label);
       frameData.addPointer(
@@ -118,13 +135,16 @@ class DemoBase {
     }
 
     var musicPtr = FreeLabel("musicPtr");
+    var displayPtr = FreeLabel("displayPtr");
     var framePtr = FreeLabel("framePtr");
     var dataPtr = FreeLabel("dataPtr");
     var dataStart = frameData.label + startFrame * DATA_ELEMENT_SIZE;
     callAndBind(musicFrames[startFrame], musicPtr);
+    callAndBind(getDisplay(startFrame), displayPtr);
     dispatchCopper.waitBlit();
     dispatchCopper.ptr(BLTBPT, dataStart, highLabel: dataPtr);
     copyPointer(musicPtr);
+    copyPointer(displayPtr);
     copyPointer(framePtr);
     copyPointer(dataPtr);
     dispatchCopper.ptr(COP1LC, frames[startFrame].label, highLabel: framePtr);
@@ -306,6 +326,16 @@ class FrameScheduler {
     return this;
   }
 
+  void setDisplay(Copper display) {
+    for (final f in frames) {
+      int i = f.index;
+      if (demo.displays[i] != null) {
+        throw Exception("Display for frame $i is already set");
+      }
+      demo.displays[i] = display..useInFrame(i);
+    }
+  }
+
   FrameScheduler operator <<(CopperComponent component) {
     for (final f in frames) {
       f << component;
@@ -320,6 +350,11 @@ class FrameScheduler {
     return this;
   }
 
+  FrameScheduler operator >>>(CopperComponent component) {
+    setDisplay(Copper.from(component));
+    return this;
+  }
+
   FrameScheduler operator |(void Function(int, Copper) callback) {
     for (final (i, f) in frames.indexed) {
       f | (c) => callback(i, c);
@@ -330,6 +365,13 @@ class FrameScheduler {
   FrameScheduler operator ^(void Function(int, Copper) callback) {
     for (final (i, f) in frames.indexed) {
       f ^ (c) => callback(i, c);
+    }
+    return this;
+  }
+
+  FrameScheduler operator &(void Function(int, FrameScheduler) callback) {
+    for (final (i, f) in frames.indexed) {
+      callback(i, FrameScheduler(demo, [f]));
     }
     return this;
   }

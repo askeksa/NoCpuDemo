@@ -41,12 +41,12 @@ mixin Life on NoCpuDemoBase {
       ..priority = 0;
     Display lifeDisplay = Display()
       ..setBitmap(bitmap)
-      ..sprites = null
+      ..sprites = qrSprite.labels
       ..spriteColorOffset = 240
       ..priority = 4;
 
     F(P - 1, 48) << (palette | Palette.fromMap({1: lifeColor}) | qrPalette);
-    F(P - 1, 48) - (P, 0, -2) >> transDisplay;
+    F(P - 1, 48) - (P, 0, -2) >>> transDisplay;
 
     transition(lifeTrans, (P - 1, 48), end: 94);
 
@@ -56,7 +56,7 @@ mixin Life on NoCpuDemoBase {
       ..cdSetBitplane(bitmap, 0, x: 160 - 16, y: 90 - 16, w: 32, h: 32);
 
     F(P, 0, -1) << (Blit()..dSetBitplane(bitmap, 0));
-    F(P, 0, -1) - (P + 1, 63, 5) >> lifeDisplay;
+    F(P, 0, -1) - (P + 1, 63, 5) >>> lifeDisplay;
     F(P, 0, -1) << (palette | qrPalette);
     F(P, 0, -2) - 1 |
         (i, f) {
@@ -75,9 +75,6 @@ mixin Life on NoCpuDemoBase {
           } else {
             copper << blits.sublist(9, 13);
           }
-
-          // HACK: Set sprite pointers at the end of the frame
-          copper >> SpritePointers(qrSprite.labels);
         };
   }
 }

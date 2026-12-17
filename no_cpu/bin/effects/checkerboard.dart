@@ -231,7 +231,6 @@ class CheckerboardFrame implements CopperComponent {
       layerData.addWord((x & 0x000f) << 12 | color.lower);
     }
 
-    copper >> display;
     copper.waitBlit();
     copper.ptr(BLTAPT, layerData.label);
     copper.call(subCopper);

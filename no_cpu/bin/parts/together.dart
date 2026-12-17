@@ -109,7 +109,7 @@ mixin Together on NoCpuDemoBase {
           : flashColor,
     );
     F(P, 0, -8 * 6) >> sillhouettePalette;
-    F(P, 0, -8 * 6) - (P, 0, -1) >> (Display()..setBitmap(screen));
+    F(P, 0, -8 * 6) - (P, 0, -1) >>> (Display()..setBitmap(screen));
 
     sillhouette(0, paula, paulaMask, -130);
     sillhouette(3, lisa, lisaMask, 183);
@@ -130,9 +130,9 @@ mixin Together on NoCpuDemoBase {
     F(P, 0) << spriteScreen.updatePosition(v: 82);
     F(P, 0) << spriteScreen.updateTerminator();
 
-    F(P, 0) - (P + 2, 0, -1) |
+    F(P, 0) - (P + 2, 0, -1) &
         (i, f) {
-          f >>
+          f >>>
               (Display()
                 ..setBitmap(screen)
                 ..sprites = spriteScreen.labels

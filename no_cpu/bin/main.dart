@@ -110,6 +110,7 @@ main() {
   NoCpuDemo().build(
     categories: [
       ("Music copperlists", r"^Copper: MusicFrame"),
+      ("Display copperlists", r"^Copper: Display"),
       ("Effect copperlists", r"^Copper: "),
       ("Instruments", r"^Instrument"),
       ("Transition patterns", r"^Bitmap .* x 7 data$"),

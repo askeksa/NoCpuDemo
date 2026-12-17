@@ -70,7 +70,7 @@ mixin Credits on NoCpuDemoBase {
     ) {
       var words = getWords(wordsImage, wordColors);
 
-      F(p, 0, 0) - (flashDuration - 1) << blankDisplay(flashColor);
+      F(p, 0, 0) - (flashDuration - 1) >>> blankDisplay(flashColor);
 
       var imageBitmap = image.bitmap.crop(h: 180);
       var padded = Bitmap.space(960, 180, 8, interleaved: true);
@@ -124,18 +124,22 @@ mixin Credits on NoCpuDemoBase {
       );
 
       F(p, 0, flashDuration) << (pal | bgPalette);
-      F(p, 0, flashDuration) - (p + 1, 0, -1) |
-          (i, f) {
+      F(p, 0, flashDuration) - (p + 1, 0, -1) &
+          (i, s) {
             i += flashDuration;
-            int s = scroll(i);
-            f >>
+
+            s >>>
                 (Display()
-                  ..horizontalScroll = 320 * 4 + s * dir
+                  ..horizontalScroll = 320 * 4 + scroll(i) * dir
                   ..setBitmap(padded)
                   ..alignment = 2
                   ..sprites = kaleidoscope.displayForFrame(i).sprites
                   ..spriteColorOffset = 240
                   ..priority = 0);
+          };
+      F(p, 0, flashDuration) - (p + 1, 0, -1) |
+          (i, f) {
+            i += flashDuration;
 
             var prev = [for (int w = 0; w < words.length; w++) place(i - 1, w)];
             var curr = [for (int w = 0; w < words.length; w++) place(i, w)];
@@ -284,6 +288,6 @@ mixin Credits on NoCpuDemoBase {
       musicPlace,
     );
 
-    F(P + 3, 0, 0) - (flashDuration - 1) << blankDisplay(flashColor);
+    F(P + 3, 0, 0) - (flashDuration - 1) >>> blankDisplay(flashColor);
   }
 }

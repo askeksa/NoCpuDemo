@@ -68,9 +68,9 @@ mixin Opening on NoCpuDemoBase {
   void ratingCard(int P) {
     var image = IlbmImage.fromFile("$assetsPath/NO CPU WARNING.iff");
     F(P, 0) >> image.palette;
-    F(P, 0) - (P + 1, 36, -1) >>
+    F(P, 0) - (P + 1, 36, -1) >>>
         (Display()..setBitmap(image.bitmap.crop(h: 180)));
-    F(P + 1, 36) - (P + 2, 0, -1) << blankDisplay(afterCardColor);
+    F(P + 1, 36) - (P + 2, 0, -1) >>> blankDisplay(afterCardColor);
   }
 
   void showLogo(int P) {
@@ -143,9 +143,9 @@ mixin Opening on NoCpuDemoBase {
     F(P, 0, -1) << logoSprite2.updatePosition(h: 0x200 + lx2 * 4, v: 82 + ly2);
     F(P, 0, -1) << logoSprite2.updateTerminator();
     F(P, 0) << pal;
-    F(P, 0) - (P + 2, 0, -1) |
-        (frame, copper) {
-          copper <<
+    F(P, 0) - (P + 2, 0, -1) &
+        (frame, scheduler) {
+          scheduler >>>
               (interference
                   .frame(
                     (sin(frame / 102 + 4.5) + sin(frame / 133)) / 2, // even X
@@ -201,7 +201,7 @@ mixin Opening on NoCpuDemoBase {
     });
 
     F(P, 0) << oneBullyImage.palette.sub(0, 32);
-    F(P, 0) - (P + 2, 0, -1) >>
+    F(P, 0) - (P + 2, 0, -1) >>>
         (Display()
           ..setBitmap(image)
           ..sprites = spriteScreen.labels

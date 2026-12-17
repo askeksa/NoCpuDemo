@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:no_cpu/no_cpu.dart';
 
+import '../base.dart';
 import '../main.dart';
 import '../effects/checkerboard.dart';
 
@@ -24,7 +25,7 @@ mixin Check on NoCpuDemoBase {
       return col1.interpolate(col2, 0.5 + 0.5 * sin(121 * t * pi / 128));
     }
 
-    void frame(int i, Copper f) {
+    void frame(int i, FrameScheduler s) {
       List<(int, int, int, Color)> layers = [];
       var (ix, iy) = pos(i);
       for (int l = 0; l < 8; l++) {
@@ -51,10 +52,12 @@ mixin Check on NoCpuDemoBase {
           color * ((128 - d) / 128 * (1 + flash * 2)),
         ));
       }
-      f << checkerboard.frame(layers);
+      var frame = checkerboard.frame(layers);
+      s >>> frame.display;
+      s << frame;
     }
 
-    F(P, 0) - (P + 4, 0, -2) | frame;
-    F(P + 4, 0, -1) >> Display();
+    F(P, 0) - (P + 4, 0, -2) & frame;
+    F(P + 4, 0, -1) >>> Display();
   }
 }

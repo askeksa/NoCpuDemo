@@ -116,7 +116,7 @@ mixin Rebels on NoCpuDemoBase {
 
       // Slide girl in
       var padded = Bitmap.space(960, 180, 8, interleaved: true);
-      F(p, 0, -63) - (p, 0, -61) << blankDisplay(image.palette[0]);
+      F(p, 0, -63) - (p, 0, -61) >>> blankDisplay(image.palette[0]);
       F(p, 0, -63) << (Blit()..dSetInterleaved(padded, x: 0, w: 320));
       F(p, 0, -62) << (Blit()..dSetInterleaved(padded, x: 640, w: 320));
       F(p, 0, -61) <<
@@ -135,11 +135,11 @@ mixin Rebels on NoCpuDemoBase {
       }
 
       F(p, 0, -60) >> pal;
-      F(p, 0, -60) - (p, 0, -1) ^
-          (i, c) {
+      F(p, 0, -60) - (p, 0, -1) &
+          (i, s) {
             int t = max(0, 48 - i);
             int x = min(t * t + t, 320 * 4);
-            c <<
+            s >>>
                 (Display()
                   ..horizontalScroll = 320 * 4 + x * dir
                   ..setBitmap(padded));
@@ -181,7 +181,7 @@ mixin Rebels on NoCpuDemoBase {
           };
 
       // Word cloud
-      F(p, 0) - (p + 1, 32, -2) >>
+      F(p, 0) - (p + 1, 32, -2) >>>
               (Display()
                 ..setBitmap(imageBitmap)
                 ..sprites = words.first.$3.labels
@@ -189,11 +189,11 @@ mixin Rebels on NoCpuDemoBase {
                 ..oddSpriteColorOffset = 240
                 ..priority = 4) ^
           (i, f) => displayWords(f, words, offsets(i));
-      F(p + 1, 32, -1) >> (Display()..setBitmap(imageBitmap));
+      F(p + 1, 32, -1) >>> (Display()..setBitmap(imageBitmap));
 
       // Wipe
       F(p + 1, 32) >> spritePal(bg);
-      F(p + 1, 32) - (p + 2, 0, -64) >>
+      F(p + 1, 32) - (p + 2, 0, -64) >>>
           (Display()
             ..setBitmap(imageBitmap)
             ..sprites = spriteScreen.labels
@@ -270,6 +270,6 @@ mixin Rebels on NoCpuDemoBase {
     girl(P + 2, lisa, lisaWords, paulaBg, 1, true, 1, lisaOffsetsFun);
     girl(P + 4, paula, paulaWords, finalBg, -1, false, 3, paulaOffsetsFun);
 
-    F(P + 6, 0, -63) - (P + 6, 0, -49) << blankDisplay(finalBg);
+    F(P + 6, 0, -63) - (P + 6, 0, -49) >>> blankDisplay(finalBg);
   }
 }

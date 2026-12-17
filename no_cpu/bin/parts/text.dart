@@ -175,9 +175,9 @@ mixin Text on NoCpuDemoBase {
     F(P, 30, 8) << disableWord(words, 0);
 
     F(P, 0) >> interferencePalette;
-    F(P, 0) - (P, 32, -1) |
-        (frame, copper) {
-          copper <<
+    F(P, 0) - (P, 32, -1) &
+        (frame, scheduler) {
+          scheduler >>>
               (interferenceDisplay(frame)
                 ..sprites = words[0].$3.labels
                 ..spriteColorOffset = 240
@@ -187,9 +187,9 @@ mixin Text on NoCpuDemoBase {
 
     F(P, 32) >>
         spriteScreen.palette(Palette.fromMap({1: alice.palette[0]}), 240);
-    F(P, 32) - (P + 1, 0, -64) |
-        (frame, copper) {
-          copper <<
+    F(P, 32) - (P + 1, 0, -64) &
+        (frame, scheduler) {
+          scheduler >>>
               (interferenceDisplay(frame + 32 * 6)
                 ..alignment = 2
                 ..sprites = spriteScreen.labels
@@ -241,9 +241,9 @@ mixin Text on NoCpuDemoBase {
     F(P, 44) << disableWord(words, 0);
 
     F(P, 0) >> interferencePalette;
-    F(P, 0) - (P, 48, -1) |
-        (frame, copper) {
-          copper <<
+    F(P, 0) - (P, 48, -1) &
+        (frame, scheduler) {
+          scheduler >>>
               (interferenceDisplay(frame)
                 ..sprites = words[0].$3.labels
                 ..spriteColorOffset = 240
@@ -253,9 +253,9 @@ mixin Text on NoCpuDemoBase {
 
     F(P, 48) >>
         spriteScreen.palette(Palette.fromMap({1: Color.rgb12(0x000)}), 240);
-    F(P, 48) - (P + 1, 0, -1) |
-        (frame, copper) {
-          copper <<
+    F(P, 48) - (P + 1, 0, -1) &
+        (frame, scheduler) {
+          scheduler >>>
               (interferenceDisplay(frame + 48 * 6)
                 ..alignment = 2
                 ..sprites = spriteScreen.labels
@@ -319,9 +319,9 @@ mixin Text on NoCpuDemoBase {
     F(P, 30, 0) << disableWord(words, 0);
 
     F(P, 0, flashDuration) >> interferencePaletteJoin;
-    F(P, 0, flashDuration) - (P, 32, -1) |
-        (frame, copper) {
-          copper <<
+    F(P, 0, flashDuration) - (P, 32, -1) &
+        (frame, scheduler) {
+          scheduler >>>
               (interferenceDisplay(flashDuration + frame)
                 ..sprites = words[0].$3.labels
                 ..spriteColorOffset = 240
@@ -330,9 +330,9 @@ mixin Text on NoCpuDemoBase {
     F(P, 0, flashDuration) - (P, 32, -2) >> setWordColors(words);
 
     F(P, 32) >> spriteScreen.palette(Palette.fromMap({1: lifeColor}), 240);
-    F(P, 32) - (P, 48, -1) |
-        (frame, copper) {
-          copper <<
+    F(P, 32) - (P, 48, -1) &
+        (frame, scheduler) {
+          scheduler >>>
               (interferenceDisplay(frame + 32 * 6)
                 ..alignment = 2
                 ..sprites = spriteScreen.labels
