@@ -76,21 +76,22 @@ class DemoBase {
       return Copper.from(getMusicFrame(i))..useInFrame(i);
     });
 
-    const DATA_ELEMENT_SIZE = 16;
-
-    var frameData = Data(origin: "Frame dispatch");
+    var frameData = List.generate(frameCount, (i) {
+      return Data(mutability: Mutability.unique, origin: "Frame dispatch $i")
+        ..useInFrame(i);
+    });
     for (int f = 0; f < frameCount - 1; f++) {
-      frameData.addPointer(musicFrames[f + 1].label);
-      frameData.addPointer(getDisplay(f + 1).label);
-      frameData.addPointer(frames[f].label);
-      frameData.addPointer(frameData.label + (f + 1) * DATA_ELEMENT_SIZE);
+      frameData[f].addPointer(musicFrames[f + 1].label);
+      frameData[f].addPointer(getDisplay(f + 1).label);
+      frameData[f].addPointer(frames[f].label);
+      frameData[f].addPointer(frameData[f + 1].label);
     }
     if (loopFrame != null) {
       // Loop back to loopFrame.
-      frameData.addPointer(musicFrames[loopFrame!].label);
-      frameData.addPointer(getDisplay(loopFrame!).label);
-      frameData.addPointer(frames[frameCount - 1].label);
-      frameData.addPointer(frameData.label + loopFrame! * DATA_ELEMENT_SIZE);
+      frameData.last.addPointer(musicFrames[loopFrame!].label);
+      frameData.last.addPointer(getDisplay(loopFrame!).label);
+      frameData.last.addPointer(frames[frameCount - 1].label);
+      frameData.last.addPointer(frameData[loopFrame!].label);
     } else {
       // Request demo exit by clearing Blitter Nasty.
       // Also clear bitplane and sprite DMA to blank the screen.
@@ -100,12 +101,10 @@ class DemoBase {
       endCopper.move(COLOR00, 0x000);
       endCopper.end();
 
-      frameData.addPointer(Copper().label);
-      frameData.addPointer(endCopper.label);
-      frameData.addPointer(frames[frameCount - 1].label);
-      frameData.addPointer(
-        frameData.label + (frameCount - 1) * DATA_ELEMENT_SIZE,
-      );
+      frameData.last.addPointer(Copper().label);
+      frameData.last.addPointer(endCopper.label);
+      frameData.last.addPointer(frames[frameCount - 1].label);
+      frameData.last.addPointer(frameData.last.label);
     }
 
     var dispatchCopper =
@@ -138,7 +137,7 @@ class DemoBase {
     var displayPtr = FreeLabel("displayPtr");
     var framePtr = FreeLabel("framePtr");
     var dataPtr = FreeLabel("dataPtr");
-    var dataStart = frameData.label + startFrame * DATA_ELEMENT_SIZE;
+    var dataStart = frameData[startFrame].label;
     callAndBind(musicFrames[startFrame], musicPtr);
     callAndBind(getDisplay(startFrame), displayPtr);
     dispatchCopper.waitBlit();
